@@ -1,0 +1,67 @@
+{
+  "name": "branch-memo",
+  "displayName": "Branch Memo",
+  "description": "Remember and restore open files per Git branch.",
+  "version": "0.0.1",
+  "publisher": "branch-memo",
+  "engines": {
+    "vscode": "^1.88.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:branchMemo.captureCurrentBranch",
+    "onCommand:branchMemo.restoreCurrentBranch",
+    "onCommand:branchMemo.clearWorkspaceState"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "branchMemo.captureCurrentBranch",
+        "title": "Branch Memo: Capture Current Branch"
+      },
+      {
+        "command": "branchMemo.restoreCurrentBranch",
+        "title": "Branch Memo: Restore Current Branch"
+      },
+      {
+        "command": "branchMemo.clearWorkspaceState",
+        "title": "Branch Memo: Clear Workspace State"
+      }
+    ],
+    "configuration": {
+      "title": "Branch Memo",
+      "properties": {
+        "branchMemo.pollIntervalMs": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 1000,
+          "description": "Polling interval for branch change detection in milliseconds."
+        },
+        "branchMemo.enableOutputLog": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Branch Memo output channel logging."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "pretest": "npm run compile",
+    "test": "npm run unit",
+    "unit": "mocha \"out/test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.17.57",
+    "@types/vscode": "^1.88.0",
+    "@vscode/test-electron": "^2.5.2",
+    "mocha": "^11.7.5",
+    "typescript": "^5.9.3"
+  }
+}
