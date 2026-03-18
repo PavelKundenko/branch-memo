@@ -26,7 +26,7 @@ export class BranchTracker implements vscode.Disposable {
     private readonly snapshotStore: SnapshotStore,
     private readonly logger: Logger,
     private pollIntervalMs: number
-  ) {}
+  ) { }
 
   async start(context: vscode.ExtensionContext): Promise<void> {
     for (const repo of this.gitApi.repositories) {
@@ -220,6 +220,7 @@ export class BranchTracker implements vscode.Disposable {
     }
 
     const previousBranchOpenFiles = collectRepoOpenFileUriStrings(repo.rootUri);
+
     const nextState = {
       ...repoState,
       snapshots: {
@@ -232,14 +233,17 @@ export class BranchTracker implements vscode.Disposable {
 
     await this.snapshotStore.setRepo(repoKey, nextState);
 
-    const closedTabs = await closeRepoTabsForRoot(repo.rootUri);
-    this.logger.info(`Closed ${closedTabs} tab(s) for ${repoKey}.`);
-
     const snapshotToRestore = nextState.snapshots[currentBranchId];
+
     if (!snapshotToRestore) {
-      this.logger.info(`No snapshot to restore for ${repoKey} @ ${currentBranchId}.`);
+      this.logger.info(
+        `No snapshot to restore for ${repoKey} @ ${currentBranchId}; keeping currently open tabs.`
+      );
       return;
     }
+
+    const closedTabs = await closeRepoTabsForRoot(repo.rootUri);
+    this.logger.info(`Closed ${closedTabs} tab(s) for ${repoKey}.`);
 
     const restoreStats = await restoreFilesFromSnapshot(snapshotToRestore.files);
     this.logger.info(
